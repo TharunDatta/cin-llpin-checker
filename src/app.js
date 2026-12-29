@@ -82,7 +82,14 @@ function setSummary(summary) {
   $('stat-total').textContent = number(summary.total);
   $('stat-valid').textContent = number(summary.valid);
   $('stat-invalid').textContent = number(summary.invalid);
-  $('stat-entities').textContent = number(summary.company) + ' / ' + number(summary.llp);
+  $('stat-duplicates').textContent = number(summary.duplicates);
+  $('stat-cin').textContent = number(summary.company);
+  $('stat-llpin').textContent = number(summary.llp);
+  const counts = { all: ['All', summary.total], valid: ['Valid', summary.valid], invalid: ['Invalid', summary.invalid], duplicates: ['Duplicates', summary.duplicates] };
+  document.querySelectorAll('[data-filter]').forEach(button => {
+    const [label, count] = counts[button.dataset.filter];
+    button.textContent = label + ' (' + number(count) + ')';
+  });
   $('results-subtitle').textContent = number(summary.total) + ' ' + plural(summary.total, 'row') + ' checked. Format only; registration not verified.';
   $('duplicate-summary').textContent = number(summary.unique) + ' unique ' + plural(summary.unique, 'entry', 'entries') + ' · ' + number(summary.duplicates) + ' repeated ' + plural(summary.duplicates, 'row') + ' (retained in results)';
   $('announcement').textContent = number(summary.total) + ' checked. ' + number(summary.valid) + ' valid formats, ' + number(summary.invalid) + ' invalid formats.';
@@ -186,6 +193,7 @@ function renderRows() {
     ? 'Showing ' + number(start + 1) + '–' + number(stop) + ' of ' + number(rows.length)
     : '0 results';
   $('no-matches').hidden = rows.length !== 0;
+  $('page-indicator').textContent = 'Page ' + number(page) + ' of ' + number(lastPage);
   $('prev-page').disabled = page === 1;
   $('next-page').disabled = page >= lastPage;
   setExportAvailability(rows);
