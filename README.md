@@ -1,5 +1,7 @@
 # CIN & LLPIN Checker
 
+**Live website:** [CIN & LLPIN Checker](https://tharundatta.github.io/cin-llpin-checker/)
+
 A responsive, privacy-first tool to validate and decode Indian business identifiers in bulk. Paste one CIN or LLPIN per line, or import a CSV/TXT file, and check up to 10,000 entries at once.
 
 ## Run locally
@@ -53,7 +55,9 @@ The parser is independent of the DOM and can be tested without a browser. The UI
 
 ## Hosting
 
-The recommended deployment is Vercel Hobby. Import this repository in Vercel, select the **Other** framework preset, and use the repository root. The checked-in `vercel.json` uses these settings:
+The live site is hosted on GitHub Pages, deployed from the root of the `main` branch. It uses the checked-in HTML, CSS and JavaScript modules directly; changes to the branch trigger a Pages deployment.
+
+For an alternative Vercel Hobby deployment, import this repository, select the **Other** framework preset, and use the repository root. The checked-in `vercel.json` uses these settings:
 
 | Setting | Value |
 |---|---|
@@ -61,9 +65,9 @@ The recommended deployment is Vercel Hobby. Import this repository in Vercel, se
 | Build command | `npm test && npm run build` |
 | Output directory | `dist` |
 
-The production build runs the automated tests before deployment. Only the generated `dist/` directory is served by the deployed site; source code, tests and documentation are not deployed as public website files. No environment variables or server-side services are required. The generated build is ignored by Git because it is reproducible from source.
+The Vercel build runs the automated tests before deployment and serves only the generated `dist/` directory. Run `npm test` and `npm run build` locally before pushing changes to GitHub Pages. No environment variables or server-side services are required. The generated build is ignored by Git because it is reproducible from source.
 
-The site can also run on GitHub Pages, Netlify or other static hosts. For GitHub Pages, publish the repository root; the original HTML uses relative assets and modules.
+The standalone build can also run on other static hosts such as Netlify. The original HTML uses relative assets and modules.
 
 ## Interface design
 
