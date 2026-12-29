@@ -1,0 +1,9 @@
+ai-chats/
+.DS_Store
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx

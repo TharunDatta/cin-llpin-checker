@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+.vercel/
+.env
+.env.*
+*.log
+coverage/
+dist/
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+ai-chats/
