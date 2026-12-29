@@ -25,9 +25,9 @@ npm run build
 - Preserves line numbers and flags repeated normalized inputs, with separate unique-entry and row counts.
 - Recognizes common adjacent identifier shapes (PAN, GSTIN, FCRN, DIN) without claiming to validate them.
 - Highlights invalid CIN segments and removes common invisible copy-paste marks.
-- Shows batch statistics, result filters, line/error search, and pagination. Copy and CSV export include all matching rows across pages.
+- Shows batch statistics, result filters, line/error search, and pagination. Copy, CSV and JSON export include all matching rows across pages.
 - Imports TXT lists or CSV files with one identifier column (CIN, LLPIN, Identifier); ambiguous files are rejected. CSV source files can be up to 20 MiB, while the extracted list is limited to 10,000 nonblank entries and 1,000,000 characters. Other CSV columns are not retained. A successful import replaces the list and clears old results; a failed import preserves them.
-- Supports desktop and mobile layouts, keyboard navigation and status feedback.
+- Supports desktop and mobile layouts, a line-numbered editor, illustrative sample lists, explicit trim/uppercase/deduplicate controls, keyboard navigation and status feedback.
 - Checks everything locally; no identifier submissions, tracking scripts, API calls, or storage.
 
 ## Architecture
@@ -67,7 +67,7 @@ The site can also run on GitHub Pages, Netlify or other static hosts. For GitHub
 
 ## Interface design
 
-The responsive interface adapts a Google Stitch editorial-ledger design into local HTML and CSS. The original generated view was corrected to require the eight-character LLPIN (including its hyphen), validate one identifier per line, and report only fields actually encoded in each identifier. Its generated validator, external CSS/fonts, and mock rows were not adopted: the tested decoder remains the sole source of results.
+The responsive interface adapts the revised Google Stitch tactile developer-ledger design into local HTML and CSS. The generated view was corrected to require eight-character LLPINs (including the hyphen), preserve listing status as its own decoded field, and count duplicates separately because they overlap valid and invalid rows. The imported design uses a rounded-card workspace, line-numbered editor and color-coded segments. Its generated validator, speculative auto-fixes, external CSS/fonts and mock results were not adopted: the tested decoder remains the sole source of results. Export controls sit below the results, not over them, and respect search and filters.
 
 ## Research and limitations
 

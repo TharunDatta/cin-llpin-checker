@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Check and decode Indian Corporate Identity Numbers and LLP Identification Numbers in bulk. Private, instant format validation.">
-  <meta name="theme-color" content="#FAF8F3">
+  <meta name="theme-color" content="#F6F7F9">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>CIN Check — Indian company &amp; LLP identifier checker</title>
   <link rel="stylesheet" href="./styles.css">
@@ -13,42 +13,44 @@
   <a class="skip-link" href="#main">Skip to checker</a>
   <header class="site-header" id="top">
     <div class="shell header-inner">
-      <a class="brand" href="#top" aria-label="CIN Check home"><span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i><b>✓</b></span><span class="brand-word">CINCheck</span></a>
-      <div class="header-links"><div class="privacy-chip"><span class="privacy-dot" aria-hidden="true"></span>Validated locally</div><nav aria-label="Resources"><a href="#guide">Format guide <span aria-hidden="true">↘</span></a></nav></div>
+      <a class="brand" href="#top" aria-label="CIN Check home"><span class="brand-symbol" aria-hidden="true">C</span><span class="brand-word">CINCheck</span></a>
+      <div class="header-links"><div class="privacy-chip"><span class="privacy-dot" aria-hidden="true"></span>Offline · Format only</div><nav aria-label="Resources"><a href="#guide">Format guide <span aria-hidden="true">↘</span></a></nav></div>
     </div>
   </header>
   <main id="main" class="shell">
     <section class="intro">
       <h1>CIN &amp; LLPIN checker</h1>
-      <p>Check the format of Indian Corporate Identity Numbers (CINs) and LLP Identification Numbers (LLPINs), and decode the information they contain. Your inputs stay in your browser.</p>
+      <p>Validate 21-character CINs and 8-character LLPINs, and decode the fields they contain. All checks run locally; no identifiers leave your device.</p>
     </section>
     <div class="workspace">
       <section class="panel input-panel" aria-labelledby="input-title">
         <div class="console-head">
-          <div><h2 id="input-title">Batch identifier console</h2><p>One identifier per line</p></div>
-          <div class="counter"><span id="entry-count">0 entries</span><span> / 10,000 max</span></div>
+          <div class="input-heading"><h2 id="input-title">Batch input</h2><div class="counter"><span id="entry-count">0 entries</span><span> / 10,000</span></div></div>
+          <div class="preset-row" role="group" aria-label="Example lists"><button id="example-btn" class="chip preset active" type="button">Mixed sample</button><button id="edge-btn" class="chip preset" type="button">Edge cases</button><button id="duplicate-btn" class="chip preset" type="button">Duplicates</button></div>
         </div>
         <form id="checker-form" novalidate>
-          <label for="identifiers" class="sr-only">CINs or LLPINs, one per line</label>
-          <div class="editor" id="editor"><textarea id="identifiers" rows="7" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-describedby="input-help input-error" placeholder="L17110MH1973PLC019786&#10;U62013MH2023PTC411571&#10;AAA-1234"></textarea></div>
-          <div class="console-actions">
-            <div class="import-row"><button id="import-btn" class="button secondary compact" type="button" aria-describedby="file-error"><span aria-hidden="true">↑</span> Import CSV / TXT</button><input id="file-input" type="file" aria-describedby="file-error" accept=".csv,.txt,text/csv,text/plain" hidden><button id="example-btn" class="button secondary compact" type="button">Try examples</button><button id="clear-btn" class="button text-button" type="button">Clear</button></div>
-            <div class="input-actions"><button id="check-btn" class="button primary" type="submit">Check identifiers <span class="key-hint">⌘ / Ctrl + Enter</span></button></div>
+          <div class="transform-row">
+            <div class="transforms" role="group" aria-label="Transform current list"><span>Transform:</span><button id="trim-btn" class="chip" type="button">Trim</button><button id="uppercase-btn" class="chip" type="button">Uppercase</button><button id="dedupe-btn" class="chip" type="button">Deduplicate</button></div>
+            <button id="clear-btn" class="button text-button compact" type="button">Clear</button>
           </div>
+          <label for="identifiers" class="sr-only">CINs or LLPINs, one per line</label>
+          <div class="editor" id="editor"><div class="editor-gutter" id="editor-gutter" aria-hidden="true"></div><textarea id="identifiers" rows="12" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-describedby="input-help input-error" placeholder="L17110MH1973PLC019786&#10;U62013MH2023PTC411571&#10;AAA-1234"></textarea></div>
+          <button id="import-btn" class="drop-zone" type="button" aria-describedby="file-error"><span aria-hidden="true">↑</span> <span>Drop a <strong>.csv</strong> or <strong>.txt</strong> file here, or click to browse</span></button>
+          <input id="file-input" type="file" aria-describedby="file-error" accept=".csv,.txt,text/csv,text/plain" hidden>
+          <div class="input-actions"><button id="check-btn" class="button primary" type="submit"><span aria-hidden="true">↯</span> Check identifiers</button><span id="check-status" class="check-status" role="status" hidden></span><span class="key-hint">⌘ / Ctrl + Enter</span></div>
+          <p id="transform-status" class="micro" role="status" hidden></p>
           <p id="file-status" class="micro" role="status" hidden></p>
           <p id="file-error" class="input-error" role="alert" hidden></p>
           <p class="input-error" id="input-error" role="alert" hidden></p>
-          <p id="input-help" class="micro">Paste or drop a CSV/TXT file. Blank lines are ignored, and case, surrounding spaces and invisible copy-paste marks are normalized.</p>
+          <p id="input-help" class="micro">One identifier per line. Blank lines are ignored; case, surrounding spaces and invisible copy-paste marks are normalized.</p>
         </form>
       </section>
       <section class="results-panel" aria-labelledby="results-title">
-        <div class="ledger-heading">
-          <div><h2 id="results-title" tabindex="-1">Validation ledger</h2><p id="results-subtitle">Your decoded identifiers will appear here.</p></div>
-        </div>
+        <div class="ledger-heading"><div><h2 id="results-title" tabindex="-1">Validation ledger</h2><p id="results-subtitle">Your decoded identifiers will appear here.</p></div></div>
         <div id="stale-notice" class="stale-notice" hidden>Input has changed. Run the checker again to update the results.</div>
         <div id="empty-state" class="empty-state"><div class="empty-icon" aria-hidden="true"><i></i><i></i><i></i><span>✓</span></div><div><strong>No identifiers checked yet</strong><p>Paste or import your list above, or try the examples to see decoded fields and format errors.</p></div></div>
         <div id="results-content" hidden>
-          <div class="summary-grid">
+          <div class="summary-grid" aria-label="Batch statistics">
             <div class="stat"><span>Total rows</span><strong id="stat-total">0</strong></div>
             <div class="stat valid-stat"><span>Valid</span><strong id="stat-valid">0</strong></div>
             <div class="stat invalid-stat"><span>Invalid</span><strong id="stat-invalid">0</strong></div>
@@ -56,13 +58,12 @@
             <div class="stat"><span>Valid CIN</span><strong id="stat-cin">0</strong></div>
             <div class="stat"><span>Valid LLPIN</span><strong id="stat-llpin">0</strong></div>
           </div>
-          <p id="duplicate-summary" class="duplicate-summary"></p>
+          <progress id="validity-bar" class="validity-bar" max="1" value="0" aria-label="Proportion of valid rows"></progress><p id="duplicate-summary" class="duplicate-summary"></p>
           <div class="ledger-body">
             <div class="results-toolbar" id="results-toolbar" tabindex="-1">
               <div class="filters" role="group" aria-label="Filter results"><button type="button" data-filter="all" aria-pressed="true" class="filter-btn active">All</button><button type="button" data-filter="valid" aria-pressed="false" class="filter-btn">Valid</button><button type="button" data-filter="invalid" aria-pressed="false" class="filter-btn">Invalid</button><button type="button" data-filter="duplicates" aria-pressed="false" class="filter-btn">Duplicates</button></div>
-              <div class="ledger-actions"><label class="search-box"><span aria-hidden="true">⌕</span><input id="result-search" type="search" placeholder="Find ID, line, state, error…" aria-label="Search identifiers, line numbers, states, types or errors"></label><button id="copy-btn" class="button secondary compact" type="button" disabled>Copy results</button><button id="download-btn" class="button secondary compact" type="button" disabled><span aria-hidden="true">↓</span> Export CSV</button></div>
+              <label class="search-box"><span aria-hidden="true">⌕</span><input id="result-search" type="search" placeholder="Find ID, line, state, error…" aria-label="Search identifiers, line numbers, states, types or errors"></label>
             </div>
-            <p id="export-status" class="export-status" role="status"></p>
             <div class="table-wrap">
               <table class="result-table">
                 <thead><tr><th scope="col">Identifier / line</th><th scope="col">Format</th><th scope="col">Entity</th><th scope="col">Listing</th><th scope="col">State</th><th scope="col">Year</th><th scope="col">Company type</th></tr></thead>
@@ -72,14 +73,13 @@
             <div id="no-matches" class="no-matches" hidden>No results match this filter.</div>
             <div class="pagination"><span id="result-range"></span><div><label for="page-size" class="sr-only">Rows per page</label><select id="page-size"><option value="25">25 / page</option><option value="50">50 / page</option><option value="100">100 / page</option></select><button id="prev-page" class="button secondary compact" type="button" aria-label="Previous page">Previous</button><span id="page-indicator" class="page-indicator"></span><button id="next-page" class="button secondary compact" type="button" aria-label="Next page">Next</button></div></div>
           </div>
+          <div class="export-area"><div class="ledger-actions" role="group" aria-label="Export matching results"><button id="copy-btn" class="button copy-action compact" type="button" disabled>Copy results</button><button id="download-btn" class="button export-action compact" type="button" disabled><span aria-hidden="true">↓</span> Export CSV</button><button id="json-btn" class="button export-action compact" type="button" disabled>Export JSON</button></div><p id="export-status" class="export-status" role="status"></p></div>
         </div>
         <p id="announcement" role="status" class="sr-only" aria-live="polite"></p>
       </section>
       <aside id="guide" class="panel guide-panel" aria-labelledby="guide-title">
-        <div class="console-head"><h2 id="guide-title">Format reference</h2></div>
-        <div class="guide-content">
-          <div class="guide-tabs" role="tablist" aria-label="Identifier format"><button id="cin-tab" class="guide-tab active" role="tab" aria-selected="true" aria-controls="cin-guide" type="button">CIN <span>21 characters</span></button><button id="llp-tab" class="guide-tab" role="tab" aria-selected="false" aria-controls="llp-guide" type="button" tabindex="-1">LLPIN <span>8 characters</span></button></div>
-          <div role="tabpanel" id="cin-guide" aria-labelledby="cin-tab" class="guide-body"><div class="segments" aria-label="L, 17110, MH, 1973, PLC, 019786"><span class="segment s1">L</span><span aria-hidden="true" class="segment-divider">/</span><span class="segment s2">17110</span><span aria-hidden="true" class="segment-divider">/</span><span class="segment s3">MH</span><span aria-hidden="true" class="segment-divider">/</span><span class="segment s4">1973</span><span aria-hidden="true" class="segment-divider">/</span><span class="segment s5">PLC</span><span aria-hidden="true" class="segment-divider">/</span><span class="segment s6">019786</span></div><dl class="guide-details"><div><dt><span class="mini-token s1">L</span><span>Listing status</span></dt><dd>Listed (L) or unlisted (U)</dd></div><div><dt><span class="mini-token s2">17110</span><span>Industry code</span></dt><dd>5-digit NIC code</dd></div><div><dt><span class="mini-token s3">MH</span><span>State / UT</span></dt><dd>Maharashtra (MH)</dd></div><div><dt><span class="mini-token s4">1973</span><span>Incorporation year</span></dt><dd>1973</dd></div><div><dt><span class="mini-token s5">PLC</span><span>Company type</span></dt><dd>Public limited (PLC)</dd></div><div><dt><span class="mini-token s6">019786</span><span>Registration number</span></dt><dd>6-digit ROC number</dd></div></dl></div>
+        <div class="console-head guide-head"><h2 id="guide-title">Format reference</h2><div class="guide-tabs" role="tablist" aria-label="Identifier format"><button id="cin-tab" class="guide-tab active" role="tab" aria-selected="true" aria-controls="cin-guide" type="button">CIN <span>(21)</span></button><button id="llp-tab" class="guide-tab" role="tab" aria-selected="false" aria-controls="llp-guide" type="button" tabindex="-1">LLPIN <span>(8)</span></button></div></div><div class="guide-content">
+          <div role="tabpanel" id="cin-guide" aria-labelledby="cin-tab" class="guide-body"><div class="segments" aria-label="L, 17110, MH, 1973, PLC, 019786"><span class="segment s1">L</span><span class="segment s2">17110</span><span class="segment s3">MH</span><span class="segment s4">1973</span><span class="segment s5">PLC</span><span class="segment s6">019786</span></div><dl class="guide-details"><div><dt><span class="mini-token s1">L</span><span>Listing status</span></dt><dd>L (Listed) or U (Unlisted)</dd></div><div><dt><span class="mini-token s2">17110</span><span>NIC code</span></dt><dd>5-digit industry activity</dd></div><div><dt><span class="mini-token s3">MH</span><span>State / UT</span></dt><dd>Maharashtra (MH)</dd></div><div><dt><span class="mini-token s4">1973</span><span>Year</span></dt><dd>4-digit incorporation year</dd></div><div><dt><span class="mini-token s5">PLC</span><span>Company type</span></dt><dd>Public limited (PLC)</dd></div><div><dt><span class="mini-token s6">019786</span><span>Sequence</span></dt><dd>6-digit ROC serial number</dd></div></dl></div>
           <div role="tabpanel" id="llp-guide" aria-labelledby="llp-tab" class="guide-body" hidden>
             <div class="segments llp-segments"><span class="segment s1">AAA</span><span class="segment-divider">-</span><span class="segment s2">1234</span><span class="hyphen-note">Hyphen required</span></div>
             <dl class="guide-details"><div><dt><span class="mini-token s1">AAA</span><span>Letter series</span></dt><dd>3 letters (A–Z)</dd></div><div><dt><span class="mini-token s2">1234</span><span>Serial number</span></dt><dd>4 digits (0001–9999)</dd></div></dl>
