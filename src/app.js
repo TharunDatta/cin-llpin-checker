@@ -21,6 +21,101 @@ const number = n => n.toLocaleString('en-IN');
 const plural = (n, singular, multiple = singular + 's') => n === 1 ? singular : multiple;
 const shortId = id => id.length <= 28 ? id : id.slice(0, 21) + '…' + id.slice(-6);
 const fileInput = $('file-input');
+const gutter = $('editor-gutter');
+const presets = {
+  'example-btn': EXAMPLES,
+  'edge-btn': ['L17110 MH1973PLC019786', 'AAA1234', 'AAA-0000', 'U12345XX2025PTC123456', 'L12345MH2020OPC123456', '<b>not an identifier</b>', '12345678'].join('\n'),
+  'duplicate-btn': ['L17110MH1973PLC019786', 'AAA-1234', '  l17110mh1973plc019786  ', 'AAA-1234', 'U12345XX2025PTC123456', 'U12345XX2025PTC123456'].join('\n')
+};
+
+function syncGutterScroll() {
+  gutter.scrollTop = input.scrollTop;
+}
+
+// The gutter follows physical line numbers, including blank lines. Status
+// indicators are only painted for the exact list that was checked.
+function renderGutter() {
+  if (input.value.length > MAX_INPUT_LENGTH) {
+    gutter.textContent = '—';
+    return;
+  }
+  const count = input.value.split(/\r\n|\n|\r/).length;
+  if (count > 12000) {
+    gutter.textContent = '—';
+    return;
+  }
+  const lineCount = Math.max(12, count);
+  if (input.value !== checkedText) {
+    gutter.textContent = Array.from({ length: lineCount }, (_, i) => String(i + 1) + '  ').join('\n');
+  } else {
+    const byLine = new Map(results.map(result => [result.line, result]));
+    const fragment = document.createDocumentFragment();
+    for (let i = 1; i <= lineCount; i++) {
+      const result = byLine.get(i);
+      const line = el('span', String(i), 'gutter-line');
+      const state = result ? !result.valid ? 'invalid' : result.duplicateOf !== null ? 'duplicate' : 'valid' : '';
+      line.append(el('span', result ? '●' : ' ', 'gutter-dot ' + state));
+      fragment.append(line);
+    }
+    gutter.replaceChildren(fragment);
+  }
+  syncGutterScroll();
+}
+function updatePresetSelection() {
+  for (const [id, text] of Object.entries(presets)) {
+    const button = $(id);
+    const active = input.value === text;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+}
+function showTransformStatus(message) {
+  $('transform-status').textContent = message;
+  $('transform-status').hidden = false;
+}
+function transformText(kind) {
+  clearFileFeedback();
+  $('transform-status').hidden = true;
+  if (!input.value.trim()) {
+    showTransformStatus('Enter a list first.');
+    input.focus();
+    return;
+  }
+  if (input.value.length > MAX_INPUT_LENGTH) {
+    showTransformStatus('Input is too large. Split it before transforming.');
+    return;
+  }
+  const lines = input.value.split(/\r\n|\n|\r/);
+  let next;
+  let message;
+  if (kind === 'trim') {
+    next = lines.map(line => line.trim()).join('\n');
+    message = 'Trimmed surrounding whitespace.';
+  } else if (kind === 'uppercase') {
+    next = input.value.replace(/[a-z]/g, char => char.toUpperCase());
+    message = 'Converted ASCII letters to uppercase.';
+  } else {
+    const batch = checkBatch(input.value);
+    if (batch.error) {
+      showTransformStatus(batch.error);
+      return;
+    }
+    const duplicates = new Set(batch.results.filter(result => result.duplicateOf !== null).map(result => result.line));
+    if (!duplicates.size) {
+      showTransformStatus('No duplicate entries to remove.');
+      return;
+    }
+    next = lines.filter((_, index) => !duplicates.has(index + 1)).join('\n');
+    message = 'Removed ' + number(duplicates.size) + ' repeated ' + plural(duplicates.size, 'row') + '; kept the first occurrence.';
+  }
+  if (next === input.value) {
+    showTransformStatus('No changes needed.');
+    return;
+  }
+  input.value = next;
+  updateCount();
+  showTransformStatus(message + ' Check again to update results.');
+}
 
 function clearFileFeedback() {
   $('file-status').hidden = true;
@@ -38,6 +133,7 @@ function setExportAvailability(rows = matches()) {
   const disabled = input.value !== checkedText || rows.length === 0;
   $('download-btn').disabled = disabled;
   $('copy-btn').disabled = disabled;
+  $('json-btn').disabled = disabled;
 }
 
 function updateCount() {
@@ -52,6 +148,9 @@ function updateCount() {
   }
   $('input-error').hidden = true;
   input.removeAttribute('aria-invalid');
+  $('check-status').hidden = input.value !== checkedText || !results.length;
+  renderGutter();
+  updatePresetSelection();
 }
 
 function resetFilters() {
@@ -76,6 +175,8 @@ function resetResults() {
   $('results-subtitle').textContent = 'Your decoded identifiers will appear here.';
   resultBody.replaceChildren();
   $('announcement').textContent = '';
+  $('check-status').hidden = true;
+  renderGutter();
 }
 
 function setSummary(summary) {
@@ -85,6 +186,11 @@ function setSummary(summary) {
   $('stat-duplicates').textContent = number(summary.duplicates);
   $('stat-cin').textContent = number(summary.company);
   $('stat-llpin').textContent = number(summary.llp);
+  $('validity-bar').max = summary.total;
+  $('validity-bar').value = summary.valid;
+  $('validity-bar').setAttribute('aria-label', number(summary.valid) + ' valid out of ' + number(summary.total) + ' rows');
+  $('check-status').textContent = '✓ ' + number(summary.total) + ' checked';
+  $('check-status').hidden = false;
   const counts = { all: ['All', summary.total], valid: ['Valid', summary.valid], invalid: ['Invalid', summary.invalid], duplicates: ['Duplicates', summary.duplicates] };
   document.querySelectorAll('[data-filter]').forEach(button => {
     const [label, count] = counts[button.dataset.filter];
@@ -97,6 +203,7 @@ function setSummary(summary) {
 
 function runCheck() {
   clearFileFeedback();
+  $('transform-status').hidden = true;
   const batch = checkBatch(input.value);
   if (batch.error) {
     resetResults();
@@ -116,6 +223,7 @@ function runCheck() {
   $('results-content').hidden = false;
   $('stale-notice').hidden = true;
   renderRows();
+  renderGutter();
   const heading = $('results-title');
   heading.focus({ preventScroll: true });
   heading.scrollIntoView({ block: 'start', behavior: 'auto' });
@@ -136,9 +244,9 @@ function renderResult(result) {
   const idCell = el('td');
   idCell.dataset.label = 'Identifier';
   const id = el('span', null, 'result-id');
-  if (!result.valid && result.segments.length) {
-    for (const segment of result.segments) {
-      const part = el('span', segment.text, segment.invalid ? 'id-segment segment-error' : 'id-segment');
+  if (result.segments.length) {
+    for (const [index, segment] of result.segments.entries()) {
+      const part = el('span', segment.text, 'id-segment s' + (index + 1) + (segment.invalid ? ' segment-error' : ''));
       if (segment.invalid) part.title = segment.field + ': invalid';
       id.append(part);
     }
@@ -151,7 +259,7 @@ function renderResult(result) {
   }
   const status = el('td');
   status.dataset.label = 'Format';
-  status.append(el('span', result.valid ? '✓ Valid' : '× Invalid', 'status-pill ' + (result.valid ? 'valid' : 'invalid')));
+  status.append(el('span', result.valid ? 'Valid' : 'Invalid', 'status-pill ' + (result.valid ? 'valid' : 'invalid')));
   row.append(idCell, status, cell('Entity', result.entity ? entityLabel(result) : null, null, 'Not identified'),
     cell('Listing', result.listing, null, result.valid && result.entity === 'LLP' ? 'Not applicable' : '—'),
     cell('State', result.state, result.stateCode, result.valid && result.entity === 'LLP' ? 'Not encoded' : '—'),
@@ -197,30 +305,37 @@ function renderRows() {
   $('prev-page').disabled = page === 1;
   $('next-page').disabled = page >= lastPage;
   setExportAvailability(rows);
-  $('export-status').textContent = rows.length ? 'Copy and CSV include all ' + number(rows.length) + ' matching ' + plural(rows.length, 'row') + ', across pages.' : '';
+  $('export-status').textContent = rows.length ? 'Copy, CSV and JSON include all ' + number(rows.length) + ' matching ' + plural(rows.length, 'row') + ', across pages.' : '';
 }
 
 form.addEventListener('submit', event => {
   event.preventDefault();
   runCheck();
 });
-input.addEventListener('input', () => { clearFileFeedback(); updateCount(); });
+input.addEventListener('input', () => { clearFileFeedback(); $('transform-status').hidden = true; updateCount(); });
+input.addEventListener('scroll', syncGutterScroll);
 input.addEventListener('keydown', event => {
   if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
     event.preventDefault();
     runCheck();
   }
 });
-$('example-btn').addEventListener('click', () => {
-  if (input.value.trim() && input.value !== EXAMPLES && !window.confirm('Replace your current list with examples?')) return;
-  clearFileFeedback();
-  input.value = EXAMPLES;
-  updateCount();
-  runCheck();
-});
+for (const [id, text] of Object.entries(presets)) {
+  $(id).addEventListener('click', () => {
+    if (input.value.trim() && input.value !== text && !Object.values(presets).includes(input.value) && !window.confirm('Replace your current list with this sample?')) return;
+    clearFileFeedback();
+    input.value = text;
+    updateCount();
+    runCheck();
+  });
+}
+$('trim-btn').addEventListener('click', () => transformText('trim'));
+$('uppercase-btn').addEventListener('click', () => transformText('uppercase'));
+$('dedupe-btn').addEventListener('click', () => transformText('dedupe'));
 $('clear-btn').addEventListener('click', () => {
   clearFileFeedback();
   input.value = '';
+  $('transform-status').hidden = true;
   resetResults();
   updateCount();
   input.focus();
@@ -245,20 +360,25 @@ function changePage(delta) {
 }
 $('prev-page').addEventListener('click', () => changePage(-1));
 $('next-page').addEventListener('click', () => changePage(1));
-$('download-btn').addEventListener('click', () => {
+function downloadResults(kind) {
   const rows = matches();
   if (!rows.length || input.value !== checkedText) return;
-  const blob = new Blob(['\uFEFF', toCsv(rows)], { type: 'text/csv;charset=utf-8' });
+  const json = kind === 'json';
+  const blob = json
+    ? new Blob([JSON.stringify(rows.map(result => ({ ...result, entity: entityLabel(result) })), null, 2)], { type: 'application/json' })
+    : new Blob(['\uFEFF', toCsv(rows)], { type: 'text/csv;charset=utf-8' });
   const href = URL.createObjectURL(blob);
   const anchor = el('a');
   anchor.href = href;
-  anchor.download = 'cin-check-results.csv';
+  anchor.download = 'cin-check-results.' + kind;
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(href), 1000);
-  $('export-status').textContent = 'CSV prepared for ' + number(rows.length) + ' matching rows.';
-});
+  $('export-status').textContent = kind.toUpperCase() + ' prepared for ' + number(rows.length) + ' matching rows.';
+}
+$('download-btn').addEventListener('click', () => downloadResults('csv'));
+$('json-btn').addEventListener('click', () => downloadResults('json'));
 
 $('copy-btn').addEventListener('click', async () => {
   const rows = matches();
@@ -297,6 +417,7 @@ async function loadFile(file) {
     // The user has agreed to replace the list; previous results no longer apply.
     resetResults();
     clearFileFeedback();
+    $('transform-status').hidden = true;
     input.value = list;
     updateCount();
     $('file-status').textContent = number(splitLines(list).length) + ' entries imported. Select Check identifiers to validate them.';
@@ -313,16 +434,17 @@ fileInput.addEventListener('change', () => {
   fileInput.value = '';
 });
 const editor = $('editor');
-editor.addEventListener('dragover', event => {
+for (const dropTarget of [editor, $('import-btn')]) {
+dropTarget.addEventListener('dragover', event => {
   if (!Array.from(event.dataTransfer.types).includes('Files')) return;
   event.preventDefault();
-  editor.classList.add('drag-active');
+  dropTarget.classList.add('drag-active');
 });
-editor.addEventListener('dragleave', event => {
-  if (!editor.contains(event.relatedTarget)) editor.classList.remove('drag-active');
+dropTarget.addEventListener('dragleave', event => {
+  if (!dropTarget.contains(event.relatedTarget)) dropTarget.classList.remove('drag-active');
 });
-editor.addEventListener('drop', event => {
-  editor.classList.remove('drag-active');
+dropTarget.addEventListener('drop', event => {
+  dropTarget.classList.remove('drag-active');
   if (!event.dataTransfer.files.length) return;
   event.preventDefault();
   if (event.dataTransfer.files.length !== 1) {
@@ -331,6 +453,7 @@ editor.addEventListener('drop', event => {
   }
   loadFile(event.dataTransfer.files[0]);
 });
+}
 
 const tabs = [$('cin-tab'), $('llp-tab')];
 function activateTab(tab) {
