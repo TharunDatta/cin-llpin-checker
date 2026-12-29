@@ -65,10 +65,15 @@ test('bundled UI checks, filters, copies, exports and paginates matching rows', 
   nodes.identifiers.value = Array(26).fill(good).concat(invalid).join('\n');
   nodes['checker-form'].events.submit({ preventDefault() {} });
   assert.equal(nodes['stat-total'].textContent, '27');
+  assert.equal(nodes['stat-duplicates'].textContent, '25');
+  assert.equal(nodes['stat-cin'].textContent, '26');
+  assert.equal(nodes['stat-llpin'].textContent, '0');
+  assert.deepEqual(filters.map(button => button.textContent), ['All (27)', 'Valid (26)', 'Invalid (1)', 'Duplicates (25)']);
   assert.match(nodes['duplicate-summary'].textContent,/2 unique entries · 25 repeated rows/);
   assert.match(nodes['result-range'].textContent,/1–25 of 27/);
   nodes['next-page'].click();
   assert.match(nodes['result-range'].textContent,/26–27 of 27/);
+  assert.equal(nodes['page-indicator'].textContent, 'Page 2 of 2');
   assert.equal(nodes['results-toolbar'].scrolled,true);
   filters[2].click();
   assert.match(nodes['result-range'].textContent,/1–1 of 1/);
