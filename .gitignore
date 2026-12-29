@@ -12,3 +12,4 @@ dist/
 *.p12
 *.pfx
 ai-chats/
+.stitch/

@@ -65,6 +65,10 @@ The production build runs the automated tests before deployment. Only the genera
 
 The site can also run on GitHub Pages, Netlify or other static hosts. For GitHub Pages, publish the repository root; the original HTML uses relative assets and modules.
 
+## Interface design
+
+The responsive interface adapts a Google Stitch editorial-ledger design into local HTML and CSS. The original generated view was corrected to require the eight-character LLPIN (including its hyphen), validate one identifier per line, and report only fields actually encoded in each identifier. Its generated validator, external CSS/fonts, and mock rows were not adopted: the tested decoder remains the sole source of results.
+
 ## Research and limitations
 
 [Research notes and source links](docs/research.md) document the mappings and decisions. "Valid" means a supported, plausible identifier format; it does not mean an entity is registered, active, compliant, or verified by MCA. LLPIN does not encode state or incorporation year.

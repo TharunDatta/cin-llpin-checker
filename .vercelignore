@@ -7,3 +7,4 @@ ai-chats/
 *.key
 *.p12
 *.pfx
+.stitch/
