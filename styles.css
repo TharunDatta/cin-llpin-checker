@@ -36,8 +36,6 @@ button:disabled { opacity: .46; cursor: not-allowed; }
 .header-links { display: flex; align-items: center; gap: 18px; }
 nav a { color: var(--muted); font-size: 12px; font-weight: 600; }
 nav a span { color: var(--accent); }
-.privacy-chip { display: flex; align-items: center; gap: 6px; color: var(--muted); white-space: nowrap; font-size: 12px; font-weight: 500; background: var(--inset); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; }
-.privacy-dot { width: 7px; height: 7px; background: var(--good); border-radius: 50%; }
 main { padding-block: 26px 36px; min-height: calc(100vh - 110px); }
 h1,h2,p { margin: 0; }
 h1 { font-size: clamp(25px, 3vw, 32px); letter-spacing: -.9px; line-height: 1.2; font-weight: 750; }
@@ -210,8 +208,6 @@ select { border: 1px solid var(--border); border-radius: 8px; background: white;
   .header-inner { height: 50px; }
   .brand { font-size: 16px; }
   .header-links { gap: 9px; }
-  .privacy-chip { font-size: 10.5px; padding: 4px 7px; }
-  nav { display: none; }
   main { padding-top: 18px; }
   .intro { margin-bottom: 18px; }
   .intro p { font-size: 13px; }
